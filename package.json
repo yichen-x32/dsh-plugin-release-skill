@@ -1,6 +1,6 @@
 {
   "name": "dsh-plugin-release-skill",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Publish a DSH plugin end to end as an installable skill: preflight, npm publish, GitHub Release and community market PRs, registered on ctx.skills by this bundle.",
   "license": "MIT",
   "author": "yichen-x32 <2696549458@qq.com>",
@@ -24,7 +24,8 @@
     "cordis.patch.yml",
     "README.md",
     "README.zh.md",
-    "LICENSE"
+    "LICENSE",
+    "CHANGELOG.md"
   ],
   "keywords": [
     "dsh",

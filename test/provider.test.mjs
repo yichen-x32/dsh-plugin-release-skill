@@ -1,7 +1,5 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { pathToFileURL } from 'node:url'
-
 const mod = await import(new URL('../index.js', import.meta.url))
 
 test('exports the Cordis plugin contract', () => {
@@ -35,4 +33,19 @@ test('get returns the body without frontmatter', async () => {
   assert.ok(definition.content.startsWith('# DSH 插件发布与续跑'))
   assert.ok(definition.content.includes('## 1. 确定范围'))
   assert.ok(!definition.content.includes('name: dsh-plugin-release'))
+})
+
+test('skill documents the release pitfalls it learned', async () => {
+  const { content } = await mod.bundledProvider.get()
+  const required = [
+    'https://registry.npmjs.org/<包名>/<版本>',
+    '0.0.0-stage',
+    './tmp/<file>.tgz',
+    'Committer identity unknown',
+    'list --depth 0',
+    '\u73af\u5883\u9677\u9631\u901f\u67e5',
+    'description.en',
+  ]
+  for (const marker of required) assert.ok(content.includes(marker), 'missing guidance: ' + marker)
+  assert.ok(content.includes('--cache'), 'npm cache workaround missing')
 })

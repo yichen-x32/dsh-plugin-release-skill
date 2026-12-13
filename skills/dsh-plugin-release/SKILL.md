@@ -10,6 +10,7 @@ description: 用户说「上传这个插件」「上传插件」「发布插件�
 ## 1. 确定范围
 - 优先使用指定路径；否则用 OPS 查找 plugins/、projects/dsh-plugins/ 和工作区顶层各项目的 package.json，按 name 和 dsh 元数据匹配，不按目录名猜。候选不唯一时列出差异，不发布。
 - 只检查：只读清单和配置，可做下方禁脚本的打包预览；不改版本、不执行项目代码、不写远端。只提交市场：复用已有可安装版本，跳过发包和建 Release。只发 GitHub 不顺带发 npm，反之亦然。目标或公开范围不清时先给预检结果和待定项。
+- 命名先定死：用 `npm.cmd view "<包名>" version` 或直接取 `https://registry.npmjs.org/<包名>` 预检包名。名称已被占用时改名的代价会传导到仓库名、市场条目文件名与已开的 PR，必须在动手前改名；`npm view` 报 EPERM、缓存或 DNS 错误都不等于“不存在”。
 - 读取 README、发布约定、CI、scripts、private、publishConfig、repository、engines、files、main/exports、dsh 和已有目录源。版本必须有效且符合请求，不自动升版。private:true 禁发 npm，不移除标志，不据此推断可公开源码。缺许可证或公开授权不明时先停公开分发。
 - Windows 优先 npm.cmd。先查 node、git、gh、dsh.cmd 的可用性；仅检查所选渠道。DSH 不在 PATH 时用 OPS 在本机 LocalAppData 下定位 Programs/DeepSeek Harness/resources/runtime/cli/bin/dsh.cmd，路径加引号。用 dsh.cmd plugin --help 核实转发参数，无需全局 pnpm。Git 缺失或 helper 报 no shell found 时查 ~/.dsh/dsh-ops/shells 下的 winuxcmd/usr/bin/git.exe，仅修正子进程 Windows PATH。网络故障分域名复测，GitHub 网页不可达可尝试 gh api；不关闭 TLS 或吊销检查。
 
@@ -53,3 +54,17 @@ description: 用户说「上传这个插件」「上传插件」「发布插件�
 
 ## 6. 交付与恢复
 逐项列出：目标 | 已验证/待审核/受阻/跳过 | 版本、摘要、提交或链接 | 下一步。给出实际可用的安装命令、测试范围和未验证项。部分失败保留已成功结果；续跑先查远端版本、tag、附件及 PR，只补缺项。不要自动撤包、删远端或为市场失败重发 npm。仅按项目约定更新发布文档。
+
+## 7. 环境陷阱速查
+
+以下是实际发布时反复撞到的坑，按发生位置列。命中即按对应处理，不要临场发明新流程。
+
+- **tgz 路径必须带前缀**：`npm.cmd publish tmp/<file>.tgz` 会把裸相对路径当成 git 依赖，去连 `ssh://git@github.com/tmp/...` 后失败。一律写 `./tmp/<file>.tgz` 或绝对路径，并显式附 `--access public --tag <渠道>`。
+- **staged 占位不算失败**：新包首次发布会进入 staged 流程，根文档可能先返回 `0.0.0-stage`。判定标准是取 `https://registry.npmjs.org/<包名>/<版本>`，`dist.shasum`/`dist.integrity` 与本地产物一致即已上线；404 或摘要不符则等待复验，禁止重发。
+- **npm 缓存不可写**：Windows 上 `npm view`/`pack` 可能因写 `%LocalAppData%\npm-cache\_cacache\tmp` 报 EPERM。给命令加 `--cache <工作区内目录>` 重试，仍失败就直连 registry JSON；不要因此改全局 npm 配置，也不要把缓存错误当成“包或版本不存在”。
+- **测试进程受限**：沙箱里 `node --test` 起子进程可能直接 EPERM。改为直接执行测试文件（`node test/<name>.test.mjs`）并记录这处替换；跑不起来不能写成测试通过。
+- **安装验证越出工作区**：`plugin --profile <名> add` 需要写 `~/.dsh/profiles/<名>`，workspace 沙箱通常拒绝。这是验证必需的外部写入，先申请权限；若被拒，标注“安装验证未完成”，不要让发布继续。
+- **remove 输出会骗人**：`remove` 打印 “Already up to date” 时依赖树里仍可能列着包。用 `list --depth 0` 复核并记录残留。
+- **CLI 包装脚本的引号**：`dsh.cmd` 在参数含空格路径时可能拆错引号（报 `'...\DeepSeek' is not recognized`）。冒烟验证改为在 node 里直接 import 已安装包，核对 `version`、provider 名、skill 名与 rank。
+- **git 身份与网络**：建 tag 报 `Committer identity unknown` 时设仓库级 `user.name`/`user.email`；`git push` 到 443 超时但 `gh api` 正常时，用 gh API 建分支、补 tag 引用、发 Release，并在交付清单标注本地远端待复测，不重写已有 tag。
+- **市场字段照抄上游**：awesome 的 `data/plugins/<owner>__<repo>.yml` 必填 `url`（https://github.com/owner/repo）、`name`（owner/repo）、`category`（既有枚举，技能类用 skill）、`description.en` 单行且以句号结尾，含 `: ` 必须加引号；Oh-My-DSH 只在 `data/curated.json` 的 `overrides` 里按字母序插入 `{category,note,repo}`；radar 往 `PLUGINS.md` 对应分区追加 `插件 | 仓库 | 说明 | 运行级` 一行，未实测的运行级写“待测”。用 `gh api -X PUT` 提交时更新带 `sha`、新建省略 `sha`。

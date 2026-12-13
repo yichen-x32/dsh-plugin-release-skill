@@ -30,6 +30,17 @@ dsh plugin add dsh-plugin-release-skill
 - 仓库：https://github.com/yichen-x32/dsh-plugin-release-skill
 - Release：https://github.com/yichen-x32/dsh-plugin-release-skill/releases
 
+## 环境陷阱（0.2.0 起写入技能正文）
+
+技能第 7 节把实战中反复出现的坑固化成操作指引：
+
+- 动手前先预检 npm 包名，名称被占用时改名的代价会传导到仓库名与市场条目；
+- `npm publish` 的 tgz 必须写 `./tmp/<file>.tgz`，裸相对路径会被当成 git 依赖；
+- 新包 staged 发布时根文档的 `0.0.0-stage` 占位不算失败，用具体版本的 `dist.shasum` 与本地 pack 比对；
+- Windows 沙箱下 npm 缓存不可写、`node --test` 起子进程被拒、profile 目录越出工作区，都有对应的降级或申请路径；
+- `plugin remove` 打印 “Already up to date” 不可信，要用 `list --depth 0` 复核；
+- 三个市场的字段约束与 `gh api PUT` 的 sha 规则一并写明。
+
 ## 许可证
 
 MIT

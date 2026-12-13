@@ -32,6 +32,17 @@ The bundled skill registers at rank 600. A skill with the same name in `<project
 - repository: https://github.com/yichen-x32/dsh-plugin-release-skill
 - releases: https://github.com/yichen-x32/dsh-plugin-release-skill/releases
 
+## Environment pitfalls (documented since 0.2.0)
+
+Section 7 of the skill turns the issues hit during real releases into concrete steps:
+
+- preflight the npm package name first — renaming late propagates into the repo name and market entries;
+- tarball paths passed to `npm publish` need a `./` prefix, otherwise npm resolves them as git dependencies;
+- a `0.0.0-stage` placeholder during staged publishing is not a failure; compare the exact version's `dist.shasum` with the local pack;
+- on Windows sandboxes the npm cache may be unwritable, `node --test` may fail to spawn, and profile directories live outside the workspace — each has a documented fallback or permission request;
+- `plugin remove` printing "Already up to date" is not trustworthy; re-check with `list --depth 0`;
+- the three markets' field constraints and the `gh api PUT` sha rule are spelled out.
+
 ## License
 
 MIT
