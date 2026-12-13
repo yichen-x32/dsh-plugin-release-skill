@@ -1,0 +1,53 @@
+{
+  "name": "dsh-plugin-release-skill",
+  "version": "0.1.0",
+  "description": "Publish a DSH plugin end to end as an installable skill: preflight, npm publish, GitHub Release and community market PRs, registered on ctx.skills by this bundle.",
+  "license": "MIT",
+  "author": "yichen-x32 <2696549458@qq.com>",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/yichen-x32/dsh-plugin-release-skill"
+  },
+  "homepage": "https://github.com/yichen-x32/dsh-plugin-release-skill#readme",
+  "bugs": {
+    "url": "https://github.com/yichen-x32/dsh-plugin-release-skill/issues"
+  },
+  "type": "module",
+  "main": "./index.js",
+  "exports": {
+    ".": "./index.js",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "index.js",
+    "skills",
+    "cordis.patch.yml",
+    "README.md",
+    "README.zh.md",
+    "LICENSE"
+  ],
+  "keywords": [
+    "dsh",
+    "dsh-plugin",
+    "deepseek-harness",
+    "skill",
+    "publish",
+    "release",
+    "npm"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "engines": {
+    "dsh": ">=0.2.1-rc.2",
+    "node": ">=20.10"
+  },
+  "scripts": {
+    "test": "node --test test/"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  }
+}

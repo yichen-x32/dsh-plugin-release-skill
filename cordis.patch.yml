@@ -1,0 +1,4 @@
+# dsh-plugin-release-skill bundle patch
+- insert:
+    - id: dsh-plugin-release-skill
+      name: dsh-plugin-release-skill
